@@ -426,3 +426,210 @@ html[data-test] .entry__handover.is-blinking {
 html[data-reduced="true"] .entry__cue {
   display: none;
 }
+
+/* ---------- Scroll restoration (motion layout) ----------
+   Before hydration there are no pin-spacers, so the page is far shorter than its final height
+   and the browser cannot restore a reload position past Scene 01. Reserve the final height
+   (lib/scenes.ts MOTION_HEIGHT) once the head script has resolved motion on. svh <= innerHeight,
+   so the reservation never exceeds the real height and adds no blank space. */
+/* Scroll anchoring would "compensate" when pin-spacers and Scene 02's overlap margin arrive
+   after a restore, landing a reload one viewport early. ScrollTrigger owns positions here. */
+html[data-reduced="false"],
+html[data-reduced="false"] body {
+  overflow-anchor: none;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  html[data-reduced="false"] main {
+    min-height: calc(var(--motion-h-d) * 100svh);
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  html[data-reduced="false"] main {
+    min-height: calc(var(--motion-h-m) * 100svh);
+  }
+}
+
+/* ---------- Scene 02: Awakening ---------- */
+/* Default styles = the static open state (no JS, reduced motion). The motion component adds
+   is-overlap (sit over Scene 01's last viewport) and is-live (its pin has started). */
+.awk {
+  --awk-stage-h: 120svh; /* same as Scene 01's stage, so the starting caret matches its last frame */
+}
+.awk.is-overlap {
+  margin-top: -100svh;
+}
+/* Before its pin starts, the whole section is hidden. Hiding only its children left boxes that
+   Chrome tracks, and it scored the pin engaging at the seam as a layout shift (CLS ~1.0 per
+   crossing). !important beats GSAP's inline visibility on the caret and windows (they inherit).
+   Only the sr-only copy opts back in, so the text stays in the accessibility tree; it has no
+   visual box, so it can't shift. Never set the animated copy's opacity here (GSAP owns it). */
+.awk.is-overlap:not(.is-live) {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+.awk.is-overlap:not(.is-live) .awk__sr {
+  visibility: visible;
+}
+.awk__window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* driven by GSAP (four numbers, see SceneIntroductionMotion); defaults = fully open */
+  clip-path: inset(var(--ct, 0%) var(--cr, 0%) var(--cb, 0%) var(--cl, 0%) round var(--crad, 0px));
+}
+.awk__window--back {
+  z-index: 1;
+  background: var(--color-void);
+}
+.awk__window--front {
+  z-index: 3;
+}
+.awk__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  user-select: none;
+}
+.awk__far {
+  mix-blend-mode: screen; /* rendered on black */
+}
+/* static pose (reduced motion / no JS): lift the near beam clear of the headline.
+   Scoped to :not(.is-overlap) because GSAP would fold a CSS translate into its own
+   transform; .is-overlap is added before the motion timeline is built. */
+.awk:not(.is-overlap) .awk__near {
+  translate: 0 -24%;
+}
+.awk__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(16 17 20 / 0.88) 0%, rgb(16 17 20 / 0.6) 34%, rgb(16 17 20 / 0) 62%);
+}
+.awk__copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: calc(var(--bar-h) + 11svh);
+  width: min(50vw, 44rem);
+}
+.awk__kicker {
+  margin: 0;
+  color: var(--color-paper-muted);
+}
+.awk__headline {
+  margin: 20px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 0.9rem + 3.4vw, 4.75rem);
+  font-weight: 650;
+  font-variation-settings: "wdth" 112;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--color-paper);
+  text-wrap: balance;
+}
+.awk__w {
+  display: inline-block;
+  overflow: hidden; /* the mask each word rises through */
+  vertical-align: top;
+  padding-bottom: 0.1em; /* keep descenders inside the mask */
+  margin-bottom: -0.1em;
+}
+.awk__wi {
+  display: inline-block;
+}
+.awk__hl {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.awk__hl .awk__wi {
+  color: var(--color-void); /* static state: highlighted */
+}
+.awk__hl-bg {
+  position: absolute;
+  z-index: -1;
+  inset: 0.06em -0.1em -0.02em -0.1em;
+  border-radius: 2px;
+  background: var(--color-energy);
+  transform-origin: left center;
+}
+.awk__statements {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  max-width: 36ch;
+}
+.awk__statement {
+  overflow: hidden;
+}
+.awk__si {
+  display: block;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
+  line-height: 1.45;
+  color: var(--color-paper-muted);
+  text-wrap: pretty;
+}
+.awk__statement:first-child .awk__si {
+  color: var(--color-paper);
+}
+.awk__caret {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: calc(var(--awk-stage-h) * 0.5);
+  border-radius: 2px;
+  background: var(--color-energy);
+  box-shadow: 0 0 18px rgb(213 255 95 / 0.45);
+  opacity: 0;
+  visibility: hidden;
+}
+.awk__caret.is-blinking {
+  animation: blink var(--blink) steps(1, end) infinite;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .awk {
+    --awk-stage-h: 74svh;
+  }
+  .awk__layer {
+    object-position: 50% 30%;
+  }
+  .awk:not(.is-overlap) .awk__near {
+    translate: 0 -30%;
+  }
+  .awk__shade {
+    background: linear-gradient(0deg, rgb(16 17 20 / 0.92) 0%, rgb(16 17 20 / 0.7) 38%, rgb(16 17 20 / 0) 66%);
+  }
+  .awk__copy {
+    top: auto;
+    right: var(--gutter);
+    bottom: max(24px, 5svh);
+    width: auto;
+  }
+  .awk__headline {
+    font-size: clamp(1.875rem, 0.9rem + 5.6vw, 3.25rem);
+    margin-top: 14px;
+  }
+  .awk__statements {
+    margin-top: 22px;
+    gap: 8px;
+  }
+  .awk__si {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 640px) and (max-width: 1023px) {
+  .awk__statement:last-child {
+    display: none;
+  }
+}
+html[data-test] .awk__caret.is-blinking {
+  animation: none;
+}
