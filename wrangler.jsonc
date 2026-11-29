@@ -1,0 +1,8 @@
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-11-01",
+  // The site is plain static files at the repo root (see README); nothing is built on deploy.
+  "assets": { "directory": "." },
+  // Pull request builds run `wrangler preview`, which needs this block (it can stay empty).
+  "previews": {}
+}

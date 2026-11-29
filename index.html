@@ -14,11 +14,11 @@
 <body>
 <iframe id="site" title="Portfolio"></iframe>
 <noscript><p style="color:#f2efe8;font-family:sans-serif;padding:24px">
-  Pick a style: <a href="clean/">Clean</a> · <a href="anime/">Anime</a> · <a href="shonen/">Shonen</a>
+  Pick a style: <a href="clean/">Clean</a> · <a href="anime/">Anime</a> · <a href="shonen/">Shonen</a> · <a href="scroll/">Scroll</a>
 </p></noscript>
 <script>
   // Each refresh shows a different style than the last visit.
-  var styles = ['clean', 'anime', 'shonen'];
+  var styles = ['clean', 'anime', 'shonen', 'scroll'];
   var last = null;
   try { last = localStorage.getItem('portfolio-style'); } catch (e) {}
   var choices = styles.filter(function (s) { return s !== last; });
