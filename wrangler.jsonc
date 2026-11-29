@@ -1,0 +1,12 @@
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
+  // Next.js static export into out/ before every deploy
+  "build": { "command": "pnpm build" },
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  }
+}

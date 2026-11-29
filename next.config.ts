@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Static export: Cloudflare Workers serves the files in out/ (see wrangler.jsonc)
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
